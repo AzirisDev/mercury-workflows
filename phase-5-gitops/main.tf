@@ -65,23 +65,23 @@ resource "azurerm_kubernetes_flux_configuration" "main" {
   namespace  = "flux-system"
 
   git_repository {
-    url             = "ssh://git@github.com/mischavandenburg/mercury-gitops"
+    url             = "ssh://git@github.com/AzirisDev/mercury-workflows.git"
     reference_type  = "branch"
     reference_value = "main"
 
-    ssh_private_key_base64 = base64encode(file("~/.ssh/mercury"))
+    ssh_private_key_base64 = base64encode(file("~/.ssh/mercury-flux"))
   }
 
   kustomizations {
     name                       = "infra-controllers"
-    path                       = "./infrastructure/controllers/staging"
+    path                       = "./phase-5-gitops/mercury-gitops/infrastructure/controllers/staging"
     sync_interval_in_seconds   = 300
     garbage_collection_enabled = true
   }
 
   kustomizations {
     name                       = "infra-configs"
-    path                       = "./infrastructure/configs/staging"
+    path                       = "./phase-5-gitops/mercury-gitops/infrastructure/configs/staging"
     sync_interval_in_seconds   = 300
     depends_on                 = ["infra-controllers"]
     garbage_collection_enabled = true
@@ -89,7 +89,7 @@ resource "azurerm_kubernetes_flux_configuration" "main" {
 
   kustomizations {
     name                       = "apps"
-    path                       = "./apps/staging"
+    path                       = "./phase-5-gitops/mercury-gitops/apps/staging"
     sync_interval_in_seconds   = 300
     depends_on                 = ["infra-configs"]
     garbage_collection_enabled = true
@@ -104,8 +104,14 @@ resource "azurerm_kubernetes_flux_configuration" "main" {
 
 data "azurerm_client_config" "current" {}
 
+resource "random_string" "kv_suffix" {
+  length  = 4
+  special = false
+  upper   = false
+}
+
 resource "azurerm_key_vault" "mercury_vault" {
-  name                = "kv-mercury-staging"
+  name                = "kv-mercury-staging-${random_string.kv_suffix.result}"
   location            = azurerm_resource_group.aks.location
   resource_group_name = azurerm_resource_group.aks.name
   tenant_id           = data.azurerm_client_config.current.tenant_id
