@@ -33,6 +33,25 @@ resource "azurerm_kubernetes_cluster" "main" {
     admin_group_object_ids = ["5629a8e0-b8ca-421c-8185-765b4de0cecb"]
   }
 
+  # Automatic upgrades,  patch level only for stability
+  automatic_upgrade_channel = "patch"
+
+  # Node OS auto-upgrade for security patches
+  node_os_upgrade_channel = "NodeImage"
+
+  # System node pool for critical Kubernetes components
+  # Tainted with CriticalAddonsOnly so user workloads don't schedule here
+  default_node_pool {
+    name                         = "agentpool"
+    node_count                   = 2
+    vm_size                      = "Standard_D2s_v6"
+    only_critical_addons_enabled = true # Adds CriticalAddonsOnly taint
+
+    upgrade_settings {
+      max_surge = "33%" # Microsoft recommended for production
+    }
+  }
+
   default_node_pool {
     name       = "default"
     node_count = 2
@@ -51,6 +70,39 @@ resource "azurerm_kubernetes_cluster" "main" {
 
   key_vault_secrets_provider {
     secret_rotation_enabled = false
+  }
+
+  # Maintenance windows - schedule upgrades during low-traffic periods
+  # Microsoft recommends at least 4 hours duration
+  maintenance_window_auto_upgrade {
+    frequency   = "Weekly"
+    interval    = 1
+    duration    = 4
+    day_of_week = "Sunday"
+    start_time  = "02:00"
+    utc_offset  = "+00:00"
+  }
+
+  maintenance_window_node_os {
+    frequency   = "Weekly"
+    interval    = 1
+    duration    = 4
+    day_of_week = "Sunday"
+    start_time  = "02:00"
+    utc_offset  = "+00:00"
+  }
+}
+
+# User node pool - for application workloads
+# No taint, so pods schedule here by default
+resource "azurerm_kubernetes_cluster_node_pool" "user" {
+  name                  = "userpool"
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.main.id
+  vm_size               = "Standard_D2s_v6"
+  node_count            = 2
+
+  upgrade_settings {
+    max_surge = "33%"
   }
 }
 
