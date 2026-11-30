@@ -7,7 +7,7 @@ resource "random_string" "backups_suffix" {
 
 }
 resource "azurerm_storage_account" "cnpg_backups" {
-  name                     = "mercurybkp${var.environment}${random_string.backups_suffix.result}"
+  name                     = "mercurybkpstaging${random_string.backups_suffix.result}"
   resource_group_name      = azurerm_resource_group.aks.name
   location                 = azurerm_resource_group.aks.location
   account_tier             = "Standard"
