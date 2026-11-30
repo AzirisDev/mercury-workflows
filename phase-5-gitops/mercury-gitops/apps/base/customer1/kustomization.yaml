@@ -4,12 +4,12 @@ namespace: customer1
 resources:
   - namespace.yaml
   - secrets.yaml
-# - database.yaml
+  - database.yaml
   - configmap.yaml
   - storage.yaml
   - deployment.yaml
   - service.yaml
   - ingress.yaml
   - objectstore.yaml
-# - scheduled-backup.yaml
+  - scheduled-backup.yaml
 
