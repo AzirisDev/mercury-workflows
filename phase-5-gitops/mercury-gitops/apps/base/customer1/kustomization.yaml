@@ -12,4 +12,4 @@ resources:
   - ingress.yaml
   - objectstore.yaml
   - scheduled-backup.yaml
-
+  - network-policy.yaml
