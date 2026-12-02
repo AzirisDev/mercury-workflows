@@ -140,7 +140,7 @@ resource "azurerm_kubernetes_flux_configuration" "main" {
   # Phase 9: Monitoring kustomizations
   kustomizations {
     name                       = "monitoring-controllers"
-    path                       = ".phase-5-gitops/mercury-gitops/monitoring/controllers/staging"
+    path                       = "./phase-5-gitops/mercury-gitops/monitoring/controllers/staging"
     sync_interval_in_seconds   = 300
     depends_on                 = ["infra-controllers"]
     garbage_collection_enabled = true
