@@ -144,6 +144,15 @@ resource "azurerm_kubernetes_flux_configuration" "main" {
     sync_interval_in_seconds   = 300
     depends_on                 = ["infra-controllers"]
     garbage_collection_enabled = true
+
+    # grafana-secrets SecretProviderClass uses ${AKS_KEYVAULT_IDENTITY_CLIENT_ID} / ${AZURE_TENANT_ID}
+    post_build {
+      substitute = {
+        KEYVAULT_NAME                   = azurerm_key_vault.mercury_vault.name
+        AZURE_TENANT_ID                 = data.azurerm_client_config.current.tenant_id
+        AKS_KEYVAULT_IDENTITY_CLIENT_ID = azurerm_kubernetes_cluster.main.key_vault_secrets_provider[0].secret_identity[0].client_id
+      }
+    }
   }
 
   kustomizations {
