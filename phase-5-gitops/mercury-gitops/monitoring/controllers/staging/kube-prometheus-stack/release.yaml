@@ -25,6 +25,10 @@ spec:
     crds: Create
   upgrade:
     crds: CreateReplace
+    # Retry failed upgrades (rollback between attempts) instead of stalling
+    # in 'Failed' after the first failure until a manual --force reconcile.
+    remediation:
+      retries: 3
   driftDetection:
     mode: enabled
     ignore:

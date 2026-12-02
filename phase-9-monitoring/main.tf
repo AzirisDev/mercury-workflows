@@ -159,7 +159,10 @@ resource "azurerm_kubernetes_flux_configuration" "main" {
     name                       = "monitoring-configs"
     path                       = "./phase-5-gitops/mercury-gitops/monitoring/configs/staging"
     sync_interval_in_seconds   = 300
-    depends_on                 = ["monitoring-controllers"]
+    # Not monitoring-controllers: these are plain ConfigMaps (Grafana alerting).
+    # A bad one crashes Grafana -> HelmRelease fails -> controllers not ready,
+    # which would block the very fix that lives here (deadlock).
+    depends_on                 = ["infra-controllers"]
     garbage_collection_enabled = true
   }
 
