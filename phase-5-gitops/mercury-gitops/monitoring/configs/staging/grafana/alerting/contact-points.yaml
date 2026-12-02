@@ -16,6 +16,9 @@ data:
             type: telegram
             settings:
               bottoken: $TELEGRAM_BOT_TOKEN
+              # Literal on purpose: Grafana converts env-expanded values that look
+              # numeric into numbers, and telegram chatid must be a string
+              # ("cannot unmarshal number into ... Config.chatid of type string").
               chatid: "478454142"
               message: |
                 {{ if eq .Status "firing" }}🔥 FIRING{{ else if eq .Status "resolved" }}✅ RESOLVED{{ else }}⚠️ {{ .Status | toUpper }}{{ end }}
