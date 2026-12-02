@@ -70,5 +70,8 @@ grafana:
       label: grafana_alert
       labelValue: "1"
       searchNamespace: monitoring
-      initAlerts: true
+      # false = run grafana-sc-alerts as a long-lived sidecar that hot-reloads
+      # alerting ConfigMaps. true = init container only (loads once at pod start,
+      # later ConfigMap changes are ignored until the pod restarts).
+      initAlerts: false
 
