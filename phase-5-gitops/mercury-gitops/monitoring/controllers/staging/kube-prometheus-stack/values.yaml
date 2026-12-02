@@ -39,11 +39,11 @@ grafana:
     annotations:
       cert-manager.io/cluster-issuer: letsencrypt-prod
     hosts:
-      - grafana.mercury-staging.kubecraftlabs.com
+      - grafana.mercury.azimsattykov.org
     tls:
       - secretName: grafana-tls
         hosts:
-          - grafana.mercury-staging.kubecraftlabs.com
+          - grafana.mercury.azimsattykov.org
 
   # Mount CSI secrets volume to trigger secret sync
   extraSecretMounts:
