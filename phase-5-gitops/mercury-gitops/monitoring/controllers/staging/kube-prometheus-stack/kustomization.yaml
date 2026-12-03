@@ -6,18 +6,6 @@ resources:
   - release.yaml
   - secrets.yaml
 
-patches:
-  - target:
-      kind: SecretProviderClass
-      name: grafana-secrets
-    patch: |-
-      - op: replace
-        path: /spec/parameters/userAssignedIdentityID
-        value: "c2978d8e-ef18-4528-8339-b19655945e58"
-      - op: replace
-        path: /spec/parameters/tenantId
-        value: "ca613f61-bf43-48eb-a614-3a2806d706f0"
-
 configMapGenerator:
   - name: kube-prometheus-stack-values
     namespace: flux-system
